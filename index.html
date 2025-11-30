@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #eef6ff; }
+
+    .center-box {
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh; flex-direction: column; gap: 20px;
+    }
+
+    .btn-menu {
+      background: #3b82f6; border: none; padding: 15px 40px;
+      border-radius: 40px; color: white; font-size: 20px;
+      cursor: pointer; transition: 0.3s;
+      box-shadow: 0 0 15px rgba(59,130,246,0.5);
+    }
+    .btn-menu:hover { transform: scale(1.05); }
+
+    .box {
+      width: 350px; margin: 40px auto; background: white;
+      padding: 25px; border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      display: none;
+    }
+
+    .title { text-align: center; font-size: 22px; margin-bottom: 15px; }
+
+    input {
+      width: 95%; padding: 12px; border-radius: 10px;
+      border: 1px solid #ccc; margin-bottom: 5px; font-size: 15px;
+    }
+
+    .error { color: red; font-size: 14px; margin-bottom: 10px; }
+
+    .action-btn {
+      width: 100%; padding: 12px; background: #3b82f6;
+      border: none; border-radius: 20px; color: white;
+      font-size: 18px; cursor: pointer; margin-top: 10px;
+    }
+
+    .main-page { display: none; padding: 20px; }
+  </style>
+</head>
+<body>
+
+  <!-- HOME -->
+  <div id="home" class="center-box">
+    <button class="btn-menu" onclick="openSignup()">Sign up</button>
+    <button class="btn-menu" onclick="openLogin()">Log in</button>
+    <button class="btn-menu" onclick="openMain()">Use as a guest</button>
+  </div>
+
+  <!-- SIGN UP -->
+  <div id="signup" class="box">
+    <div class="title">Welcome</div>
+
+    <input id="su_user" placeholder="Username" />
+    <div id="su_user_err" class="error"></div>
+
+    <input id="su_pass" type="password" placeholder="Password" />
+    <div id="su_pass_err" class="error"></div>
+
+    <button class="action-btn" onclick="submitSignup()">Sign up</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="login" class="box">
+    <div class="title">Log in</div>
+
+    <input id="li_user" placeholder="Username" />
+    <input id="li_pass" type="password" placeholder="Password" />
+    <div id="li_err" class="error"></div>
+
+    <button class="action-btn" onclick="submitLogin()">Log in</button>
+    <button class="action-btn" style="margin-top:5px; background:#3b82f6" onclick="openSignup()">Sign up</button>
+  </div>
+
+  <!-- MAIN PAGE -->
+  <div id="main" class="main-page">
+    <h1>Habit Tracker</h1>
+    <p>Bu yerda asosiy sahifa bo'ladi.</p>
+  </div>
+
+<script>
+  function hideAll(){
+    home.style.display = "none";
+    signup.style.display = "none";
+    login.style.display = "none";
+    main.style.display = "none";
+  }
+
+  function openSignup(){ hideAll(); signup.style.display = 'block'; }
+  function openLogin(){ hideAll(); login.style.display = 'block'; }
+  function openMain(){ hideAll(); main.style.display = 'block'; }
+
+  function submitSignup(){
+    let u = su_user.value.trim();
+    let p = su_pass.value.trim();
+
+    su_user_err.textContent = "";
+    su_pass_err.textContent = "";
+
+    if(u === ""){ su_user_err.textContent = "Please, fill the space"; return; }
+    if(p === ""){ su_pass_err.textContent = "Please, fill the space"; return; }
+
+    if(localStorage.getItem("user_" + u)){
+      su_user_err.textContent = "Please, choose another username";
+      return;
+    }
+
+    if(p.length < 6){ su_pass_err.textContent = "Password must be at least 6 characters"; return; }
+    if(!/[0-9]/.test(p)){ su_pass_err.textContent = "Password must contain a number"; return; }
+    if(!/[A-Za-z]/.test(p)){ su_pass_err.textContent = "Password must contain a letter"; return; }
+
+    localStorage.setItem("user_"+u, p);
+    openMain();
+  }
+
+  function submitLogin(){
+    let u = li_user.value.trim();
+    let p = li_pass.value.trim();
+
+    li_err.textContent = "";
+
+    if(u === "" || p === ""){
+      li_err.textContent = "Please, fill the space";
+      return;
+    }
+
+    let saved = localStorage.getItem("user_" + u);
+
+    if(!saved){ li_err.textContent = "Please, create an account"; return; }
+    if(saved !== p){ li_err.textContent = "Incorrect password"; return; }
+
+    openMain();
+  }
+</script>
+
+</body>
+</html>
